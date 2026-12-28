@@ -1,3 +1,5 @@
+import { MAX_PASSING_YEAR, MIN_PASSING_YEAR } from "./resume.schema";
+
 export default function EducationCard() {
   return (
     <div>
@@ -31,8 +33,8 @@ export default function EducationCard() {
         Passing Year{" "}
         <input
           type="number"
-          min="1950"
-          max="2031"
+          min={MIN_PASSING_YEAR}
+          max={MAX_PASSING_YEAR}
           name="passingYear"
           required
         />

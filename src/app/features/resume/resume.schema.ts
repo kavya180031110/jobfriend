@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+export const MIN_PASSING_YEAR = 1950;
+export const MAX_PASSING_YEAR = new Date().getFullYear() + 5;
+
 //Experience block
 //Defining the rules
 export const ExperienceSchema = z
@@ -15,18 +18,35 @@ export const ExperienceSchema = z
   .refine((experience) => experience.isCurrent || !!experience.endDate, {
     message: "Add an end date or tick 'Currently working'",
     path: ["endDate"],
-  });
+  })
+  .refine(
+    (experience) =>
+      !experience.endDate || experience.endDate >= experience.startDate,
+    {
+      message: "End date can't be before the start date",
+      path: ["endDate"],
+    },
+  );
 
 //To ensure everyone knows what an experience actually looks like
 export type Experience = z.infer<typeof ExperienceSchema>;
 
 //Certificate block
-export const CertificateSchema = z.object({
-  name: z.string().min(1),
-  date: z.string().min(1),
-  expiryDate: z.string().optional(),
-  link: z.url().optional().or(z.literal("")),
-});
+export const CertificateSchema = z
+  .object({
+    name: z.string().min(1),
+    date: z.string().min(1),
+    expiryDate: z.string().optional(),
+    link: z.url().optional().or(z.literal("")),
+  })
+  .refine(
+    (certificate) =>
+      !certificate.expiryDate || certificate.expiryDate >= certificate.date,
+    {
+      message: "Expiry date can't be before the certificate date",
+      path: ["expiryDate"],
+    },
+  );
 
 export type Certificate = z.infer<typeof CertificateSchema>;
 
@@ -36,8 +56,12 @@ export const EducationSchema = z
     qualification: z.string().min(1),
     score: z.coerce.number().positive(),
     outOf: z.coerce.number().positive(),
-    passingYear: z.string().min(1),
     instituteName: z.string().min(1),
+    passingYear: z.coerce
+      .number()
+      .int()
+      .min(MIN_PASSING_YEAR)
+      .max(MAX_PASSING_YEAR),
   })
   .refine((education) => education.score <= education.outOf, {
     message: "Score can't be more than out of",
